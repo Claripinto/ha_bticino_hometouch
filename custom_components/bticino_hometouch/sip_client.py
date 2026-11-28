@@ -378,6 +378,9 @@ class SIPClient:
                     self._config.server,
                     self._config.port,
                     ssl=ssl_context,
+                    # Solo IPv4: su reti con IPv6 parziale (es. AAAA risolto ma
+                    # rotta assente) la connessione TLS restava appesa.
+                    family=socket.AF_INET,
                 ),
                 timeout=15,
             )

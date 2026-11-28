@@ -186,35 +186,20 @@ class BticinoIntercomCamera(CoordinatorEntity, Camera):
     ) -> bytes | None:
         """Return a still image from the camera.
 
-        This is an on-demand camera - if no call is active, we initiate one.
+        IMPORTANT: this method must NOT initiate SIP calls. Home Assistant
+        requests snapshots for dashboards, the entity picker, notifications
+        and the recorder; starting a call for each of them produced unwanted
+        calls to the entrance panel and 486 Busy errors. Calls are started
+        only by the "View Video" button / card or by an incoming ring.
         """
-        # If there's already an active call to this station, return cached image
         if self.coordinator.has_active_call and self.coordinator.active_camera == self._camera_id:
             if self._last_image:
                 return self._last_image
-            # TODO: Capture frame from stream
             return self._generate_placeholder_image("In chiamata...")
 
-        # If no active call, initiate one to get the video
-        if not self.coordinator.has_active_call:
-            _LOGGER.info("On-demand: initiating call to station %d", self._camera_id)
-            self._call_initiated_by_us = True
-            success = await self.coordinator.async_initiate_call(self._camera_id, MediaMode.VIDEO_ONLY)
-            if not success:
-                _LOGGER.warning("Failed to initiate on-demand call to station %d", self._camera_id)
-                return self._generate_placeholder_image("Errore connessione")
-
-            # Wait a bit for the call to establish
-            await asyncio.sleep(2)
-
-        # If call is active but for a different camera, switch to this one
-        elif self.coordinator.active_camera != self._camera_id:
-            _LOGGER.info("Switching to camera %d", self._camera_id)
-            await self.coordinator.async_switch_camera(self._camera_id)
-            await asyncio.sleep(1)
-
-        # Return placeholder while stream is establishing
-        return self._generate_placeholder_image("Connessione...")
+        if self._last_image:
+            return self._last_image
+        return self._generate_placeholder_image("Premi per visualizzare")
 
     def _generate_placeholder_image(self, text: str = "Premi per visualizzare") -> bytes:
         """Generate a simple placeholder image."""

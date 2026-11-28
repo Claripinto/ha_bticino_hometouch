@@ -2,6 +2,16 @@
 
 Tutte le modifiche significative a questo progetto saranno documentate in questo file.
 
+## [4.5.4] - 2026-11-28
+
+### Risolto
+
+- **Chiamate fantasma al posto esterno e "occupato" (486)**: `async_camera_image` avviava una chiamata SIP ogni volta che Home Assistant chiedeva un'istantanea (dashboard, selettore entità, notifiche, recorder). Ora l'istantanea non avvia più chiamate: restituisce l'ultimo fotogramma o un'immagine segnaposto. Il video parte solo dal pulsante "View Video"/card o con uno squillo in arrivo. Segnalato da Sguerra88 nella issue #3.
+- **Connessione TLS bloccata su reti con IPv6 parziale**: la connessione al server SIP ora usa solo IPv4 (`family=socket.AF_INET`). Suggerito da Sguerra88.
+- **`check_stream_active()` in errore con go2rtc**: se go2rtc restituisce `"producers": null` il ciclo falliva; ora il valore nullo è trattato come lista vuota. Suggerito da Sguerra88.
+
+---
+
 ## [4.5.3] - 2026-11-05
 
 ### Risolto

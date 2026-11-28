@@ -177,7 +177,7 @@ class Go2RTCProxy:
                         # Response is: {"stream_name": {"producers": [...], "consumers": [...]}}
                         if stream_name in data:
                             stream_info = data[stream_name]
-                            producers = stream_info.get("producers", [])
+                            producers = (stream_info or {}).get("producers") or []
                             # Check if we have at least one active producer with data
                             for p in producers:
                                 # If producer has bytes_recv, stream is active
